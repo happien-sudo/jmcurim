@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정명고 교육과정 편제표</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --ink:#24222d; --sub:#5f5b70; --line:#cfccd9; --soft:#f2f1f7; --bar:#35313f;
+    --accent:#5b4bc4; --accent-soft:#ece8ff; --red:#c8102e; --blue:#1257c9;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f4f3f8; color:var(--ink); font-family:Pretendard,"Malgun Gothic",sans-serif; line-height:1.4; word-break:keep-all; }
+  button, input { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* 위쪽 줄 */
+  header { background:#fff; border-bottom:1px solid var(--line); }
+  .bar { max-width:1720px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
+  h1 { font-size:20px; margin:0; }
+  .views { display:flex; flex-wrap:wrap; gap:4px; background:var(--soft); padding:4px; border-radius:10px; }
+  .views button { border:0; background:none; border-radius:7px; padding:7px 13px; font-size:15px; color:var(--sub); }
+  .views button[aria-pressed=true] { background:#fff; color:var(--accent); font-weight:700; box-shadow:0 1px 3px #0002; }
+  #query { width:180px; border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:16px; }
+  .filters { display:flex; gap:6px; align-items:center; }
+  .filters button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 12px; font-size:15px; }
+  .filters button[aria-pressed=true] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+  #count { font-size:14px; color:var(--sub); }
+  #printBtn { margin-left:auto; border:0; border-radius:8px; background:var(--accent); color:#fff; font-weight:700; padding:9px 18px; }
+
+  main { max-width:1720px; margin:0 auto; padding:18px 20px 60px; }
+  .message { background:#fff; border:1px solid var(--line); border-radius:10px; padding:24px; }
+  .notice { font-size:14px; color:#8a5a00; margin:0 0 10px; }
+  .terms { display:none; }
+
+  /* 편제표: 화면과 인쇄가 함께 쓴다. 크기는 모두 과목명 글자(1em)를 따른다. */
+  .head { display:flex; flex-wrap:wrap; align-items:baseline; gap:.3em 1.2em; margin-bottom:.8em; }
+  .head h2 { font-size:1.55em; margin:0; line-height:1.2; }
+  .source { font-size:.88em; color:var(--sub); }
+  .legend { margin-left:auto; display:flex; flex-wrap:wrap; gap:.3em .8em; align-items:center; font-size:.88em; }
+  .grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.7em; }
+  .semester { background:#fff; border:1px solid var(--line); border-radius:.4em; display:flex; flex-direction:column; overflow-wrap:anywhere; }
+  .semester h3 { margin:0; background:var(--bar); color:#fff; font-size:1.08em; padding:.35em .6em; border-radius:.35em .35em 0 0; display:flex; justify-content:space-between; align-items:baseline; gap:.5em; }
+  .semester h3 small { font-weight:400; font-size:.82em; }
+  .semester h4 { margin:0; background:var(--soft); font-size:.9em; padding:.3em .65em; display:flex; justify-content:space-between; gap:.5em; border-bottom:1px solid var(--line); }
+  .semester ul { list-style:none; margin:0; padding:0; }
+  .semester li { padding:var(--pad) .6em; border-bottom:1px solid #e6e4ec; display:grid; grid-template-columns:1fr auto; column-gap:.4em; align-items:center; line-height:1.16; break-inside:avoid; }
+  .semester li.dim { opacity:.22; }
+  .name { font-weight:500; }
+  .suneung { color:var(--red); font-weight:400; }
+  .ungraded { color:var(--blue); }
+  .note { grid-column:1/-1; font-size:.78em; color:var(--sub); }
+  .semester .sum { margin:auto 0 0; padding:.35em .6em; background:var(--soft); text-align:right; font-weight:700; border-radius:0 0 .35em .35em; }
+  .totals { margin:.7em 0 0; text-align:right; font-weight:700; font-size:1.08em; }
+  .type { font-size:.8em; border-radius:.25em; padding:0 .4em; white-space:nowrap; }
+  .공통 { background:#e4e4e7; color:#44424d; } .일반 { background:#d9e8ff; color:#214f96; }
+  .진로 { background:#d8f1df; color:#1e6b3a; } .융합 { background:#eadfff; color:#5d3aa8; }
+
+  #screen { font-size:15px; --pad:.42em; }
+  @media (max-width:1279px) { #screen { font-size:14px; } }
+  @media (max-width:899px) {
+    #screen { font-size:17px; }
+    .bar, main { padding-left:14px; padding-right:14px; }
+    .legend { margin-left:0; }
+    .grid { grid-template-columns:1fr; }
+    #screen .semester:not(.current) { display:none; }
+    .terms { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:14px; }
+    .terms button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:9px 4px; font-size:15px; }
+    .terms button[aria-pressed=true] { background:var(--bar); border-color:var(--bar); color:#fff; font-weight:700; }
+  }
+
+  /* 인쇄용 표는 늘 준비해 두고 화면에는 감춘다. */
+  #print { position:fixed; left:-400mm; top:0; width:297mm; visibility:hidden; background:#fff; font-size:calc(7.8pt * var(--scale, 1)); --pad:.11em; }
+  #print .page { width:297mm; padding:5.5mm 7mm; }
+  #print .head { flex-wrap:nowrap; margin-bottom:.6em; }
+  #print .legend { flex-wrap:nowrap; white-space:nowrap; }
+  #print .grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  @page { size:A4 landscape; margin:0; }
+  @media print {
+    body { background:#fff; }
+    header, main { display:none; }
+    #print { position:static; visibility:visible; }
+    #print .page + .page { break-before:page; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>정명고 교육과정 편제표</h1>
+  <div class="views" id="views" role="group" aria-label="편제표 고르기"></div>
+  <input id="query" type="search" placeholder="과목 찾기" aria-label="과목 찾기">
+  <div class="filters" id="filters" role="group" aria-label="과목 거르기"></div>
+  <span id="count" aria-live="polite"></span>
+  <button id="printBtn">A4 인쇄</button>
+</div></header>
+<main>
+  <p class="notice" id="notice" hidden>과목이 많아 한 장에 담기지 않습니다. 학교 지정과 학생 선택으로 나누어 인쇄합니다.</p>
+  <div class="terms" id="terms" role="group" aria-label="학기 고르기"></div>
+  <div id="screen"></div>
+</main>
+<div id="print" aria-hidden="true"></div>
+
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script>
+const DATA = window.CURRICULUM;
+const $ = id => document.getElementById(id);
+const state = { query: '', filter: '', term: 0 };
+let view;
+
+function el(tag, cls, ...children) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  node.append(...children);
+  return node;
+}
+
+/* ---------- 편제표 조각 ---------- */
+function courseEl(c) {
+  const note = [c.area, `${c.credit}학점`, Core.gradeNote(c)].filter(Boolean).join(' · ');
+  const li = el('li', '', el('span', `name ${Core.nameClass(c)}`, c.name), el('span', `type ${c.type}`, c.type), el('span', 'note', note));
+  li.course = c;
+  return li;
+}
+
+// part: '' 전체, 'fixed' 학교 지정만, 'choice' 학생 선택만 (두 장으로 인쇄할 때)
+function semesterEl(s, showYear, part = '') {
+  const box = el('section', 'semester', el('h3', '', s.label, ...(showYear ? [el('small', '', `${s.year} 입학생`)] : [])));
+  const block = (title, credits, courses) => box.append(el('h4', '', el('span', '', title), el('span', '', `${credits}학점`)), el('ul', '', ...courses.map(courseEl)));
+  if (part !== 'choice') block('학교 지정', s.fixedCredits, s.fixed);
+  if (part !== 'fixed') s.groups.forEach(g => block(`선택 ${g.mark} ${g.courses.length}과목 중 ${g.pick}`, g.credits, g.courses));
+  if (!part) box.append(el('p', 'sum', `${s.total}학점`));
+  return box;
+}
+
+function tableEl(part = '') {
+  const whole = view.id.startsWith('all-');
+  const legend = el('div', 'legend', ...['공통', '일반', '진로', '융합'].map(t => el('span', `type ${t}`, t)),
+    el('span', 'suneung', '수능 과목'), el('span', 'ungraded', '석차등급 미산출'), el('span', '', '표시 없음 = 5단계/5등급'));
+  const title = view.title + ({ fixed: ' (학교 지정)', choice: ' (학생 선택)' }[part] || '');
+  const source = ['정명고등학교', DATA.source, `데이터 기준일 ${DATA.updated}`].filter(Boolean).join(' · ');
+  return [
+    el('div', 'head', el('h2', '', title), el('span', 'source', source), legend),
+    el('div', 'grid', ...view.semesters.map(s => semesterEl(s, whole, part))),
+    el('p', 'totals', view.totals.map(t => `${t.label} ${t.credits}학점`).join(' · ')),
+  ];
+}
+
+/* ---------- 화면 ---------- */
+function toggles(box, items, selected, onPick) {
+  box.replaceChildren(...items.map(({ id, label }) => {
+    const b = el('button', '', label);
+    b.type = 'button';
+    b.dataset.id = id;
+    b.setAttribute('aria-pressed', String(id === selected));
+    b.addEventListener('click', () => { onPick(id); box.querySelector(`[data-id="${id}"]`)?.focus(); });
+    return b;
+  }));
+}
+
+function applySearch() {
+  const active = Boolean(state.query.trim() || state.filter);
+  const sections = [...$('screen').querySelectorAll('.semester')];
+  const hits = sections.map(section => {
+    const items = [...section.querySelectorAll('li')];
+    items.forEach(li => li.classList.toggle('dim', !Core.matches(li.course, state.query, state.filter)));
+    return items.filter(li => !li.classList.contains('dim')).length;
+  });
+  sections.forEach((section, i) => section.classList.toggle('current', i === state.term));
+  const all = $('screen').querySelectorAll('li').length;
+  $('count').textContent = active ? `${all}과목 중 ${hits.reduce((a, b) => a + b, 0)}과목` : '';
+  toggles($('filters'), ['수능', '진로', '미산출'].map(f => ({ id: f, label: f })), state.filter, f => {
+    state.filter = state.filter === f ? '' : f;
+    applySearch();
+  });
+  toggles($('terms'), view.semesters.map((s, i) => ({ id: String(i), label: s.sem.replace('-', '학년 ') + '학기' + (active ? ` (${hits[i]})` : '') })), String(state.term), i => {
+    state.term = Number(i);
+    applySearch();
+  });
+}
+
+function render() {
+  view = Core.buildView(DATA, Core.resolveView(DATA, location.hash.slice(1)));
+  document.title = `${view.title} - 정명고`;
+  toggles($('views'), Core.listViews(DATA), view.id, id => { location.hash = id; });
+  $('screen').replaceChildren(...tableEl());
+  applySearch();
+  preparePrint();
+}
+
+/* ---------- 인쇄 ---------- */
+// 찾기와 필터는 인쇄에 적용하지 않는다. 한 장에 맞을 때까지 줄이고, 그래도 넘으면 두 장으로 나눈다.
+const PAGE_HEIGHT = 209 / 25.4 * 96;
+const MIN_PERCENT = 84; // 과목명 7.8pt × 0.84 = 6.55pt
+
+function preparePrint() {
+  const box = $('print');
+  const page = part => el('div', 'page', ...tableEl(part));
+  const fits = () => [...box.children].every(p => p.getBoundingClientRect().height <= PAGE_HEIGHT);
+  const shrink = (...sheets) => {
+    box.replaceChildren(...sheets);
+    for (let percent = 100; percent >= MIN_PERCENT; percent -= 2) {
+      box.style.setProperty('--scale', percent / 100);
+      box.dataset.scale = percent / 100;
+      if (fits()) return true;
+    }
+    return false;
+  };
+  if (!shrink(page())) shrink(page('fixed'), page('choice'));
+  const pages = box.children.length;
+  box.dataset.pages = pages;
+  $('notice').hidden = pages === 1;
+  return { scale: Number(box.dataset.scale), pages };
+}
+
+if (!DATA) {
+  $('screen').append(el('p', 'message', 'data.js가 없습니다. update.html에서 만들어 같은 폴더에 두세요.'));
+  document.querySelectorAll('header input, #printBtn').forEach(x => { x.disabled = true; });
+} else {
+  $('query').addEventListener('input', e => { state.query = e.target.value; applySearch(); });
+  $('printBtn').addEventListener('click', () => window.print());
+  window.addEventListener('hashchange', render);
+  render();
+  document.fonts.ready.then(preparePrint);
+  document.fonts.addEventListener('loadingdone', preparePrint);
+}
+</script>
+</body>
+</html>

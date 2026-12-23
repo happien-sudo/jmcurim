@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>편제표 데이터 바꾸기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root { --ink:#24222d; --sub:#5f5b70; --line:#cfccd9; --accent:#5b4bc4; --bad:#b3122d; --warn:#8a5a00; --ok:#1e6b3a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f4f3f8; color:var(--ink); font:16px/1.6 Pretendard,"Malgun Gothic",sans-serif; word-break:keep-all; }
+  main { max-width:760px; margin:0 auto; padding:32px 20px 80px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:28px 0 6px; }
+  p { margin:4px 0; }
+  .sub { color:var(--sub); font-size:14.5px; }
+  .drop { display:block; margin:18px 0; padding:28px 20px; background:#fff; border:2px dashed var(--line); border-radius:12px; text-align:center; cursor:pointer; }
+  .drop.over, .drop:focus-within { border-color:var(--accent); }
+  .drop input { display:block; margin:10px auto 0; font:inherit; max-width:100%; }
+  button { font:inherit; font-weight:700; border:0; border-radius:10px; padding:11px 20px; background:var(--accent); color:#fff; cursor:pointer; margin-top:20px; }
+  button:disabled { background:#bbb7c8; cursor:not-allowed; }
+  ul { margin:6px 0; padding-left:22px; }
+  .bad { color:var(--bad); } .warn { color:var(--warn); } .ok { color:var(--ok); }
+</style>
+</head>
+<body>
+<main>
+  <h1>편제표 데이터 바꾸기</h1>
+  <p class="sub">파일은 이 브라우저 안에서만 처리됩니다.</p>
+  <ol>
+    <li>구글 시트에서 '과목목록' 탭을 열고 파일 → 다운로드 → 쉼표로 구분된 값(.csv)을 누릅니다.</li>
+    <li>'선택군' 탭도 같은 방법으로 내려받습니다. 엑셀로 열어 다시 저장하지 마세요.</li>
+    <li>두 파일을 아래에 함께 넣습니다.</li>
+  </ol>
+  <label class="drop" id="drop">CSV 파일 2개를 끌어 놓거나 선택하세요
+    <input type="file" id="files" accept=".csv" multiple>
+  </label>
+  <div id="result" aria-live="polite"></div>
+  <button id="save" hidden disabled>data.js 내려받기</button>
+  <p id="after" class="sub" hidden>내려받은 data.js를 저장소 폴더의 기존 파일과 바꾼 뒤 편제표를 열어 확인하세요.</p>
+</main>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let output = '';
+
+function add(tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  $('result').append(el);
+  return el;
+}
+function addList(title, items, cls) {
+  if (!items.length) return;
+  add('h2', `${title} ${items.length}개`, cls);
+  const ul = add('ul', '');
+  items.forEach(text => { const li = document.createElement('li'); li.textContent = text; ul.append(li); });
+}
+// '과목목록: 내용' → '과목목록 5행: 내용'
+const issueText = i => (i.row ? i.message.replace(':', ` ${i.row}행:`) : i.message);
+const place = c => `${c.year} 입학생 ${c.sem} ${c.name}`;
+const LABELS = { kind: '이수구분', group: '선택군', area: '교과(군)', type: '구분', extra: '고시외', credit: '학점', suneung: '수능', achieve: '성취도', rank: '석차등급' };
+const show = v => (v === true ? '예' : v === false ? '아니요' : v === '' ? '없음' : v);
+const changeText = ({ before, after }) => `${place(after)}: ` + Object.keys(LABELS)
+  .filter(k => before[k] !== after[k]).map(k => `${LABELS[k]} ${show(before[k])} → ${show(after[k])}`).join(', ');
+const groupText = g => `${g.year} 입학생 ${g.sem} 선택 ${g.mark}: 택${g.pick}, 과목당 ${g.credit}학점`;
+
+function today() {
+  const d = new Date(), two = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
+function showResult(r) {
+  $('result').replaceChildren();
+  output = '';
+  $('after').hidden = true;
+  $('save').hidden = false;
+  $('save').disabled = r.errors.length > 0;
+  if (r.errors.length) {
+    addList('오류', r.errors.map(issueText), 'bad');
+    add('p', '오류를 시트에서 고친 뒤 다시 내려받아 주세요.');
+    return;
+  }
+  add('h2', '오류가 없습니다', 'ok');
+  Core.yearsOf(r.courses).forEach(y =>
+    add('p', `${y} 입학생: ${r.courses.filter(c => c.year === y).length}과목, 3년 합계 ${Core.totalCredits(r.courses, r.groups, y)}학점`));
+  if (!r.source) add('p', '과목목록 위쪽에서 출처 문구를 찾지 못했습니다. 편제표에 출처가 표시되지 않습니다.', 'warn');
+  addList('확인할 점', r.warnings.map(issueText), 'warn');
+
+  const old = window.CURRICULUM;
+  if (old) {
+    const d = Core.diffCourses(old.courses, r.courses);
+    const before = old.groups.map(groupText), now = r.groups.map(groupText);
+    addList('추가된 과목', d.added.map(place));
+    addList('삭제된 과목', d.removed.map(place));
+    addList('바뀐 과목', d.changed.map(changeText));
+    addList('바뀌기 전 선택군', before.filter(t => !now.includes(t)));
+    addList('바뀐 뒤 선택군', now.filter(t => !before.includes(t)));
+    if (JSON.stringify([old.courses, old.groups]) === JSON.stringify([r.courses, r.groups])) add('p', '지금 쓰는 데이터와 같습니다.');
+  }
+  output = Core.toDataJs({ source: r.source, updated: today(), courses: r.courses, groups: r.groups });
+}
+
+async function read(files) {
+  if (!files.length) return;
+  const buffers = await Promise.all([...files].map(f => f.arrayBuffer()));
+  showResult(Core.importTables(buffers.map(Core.decodeCsv)));
+}
+
+$('files').addEventListener('change', e => read(e.target.files));
+['dragover', 'dragleave', 'drop'].forEach(type => $('drop').addEventListener(type, e => {
+  e.preventDefault();
+  $('drop').classList.toggle('over', type === 'dragover');
+  if (type === 'drop') read(e.dataTransfer.files);
+}));
+$('save').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([output], { type: 'text/javascript' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'data.js';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $('after').hidden = false;
+});
+</script>
+</body>
+</html>
