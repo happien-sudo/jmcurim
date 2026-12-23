@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>편제표 시안 (버릴 예정)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#24222d;--sub:#68647a;--line:#cfccd9;--soft:#f4f3f8;--accent:#5b4bc4;--accent-soft:#ece8ff;--red:#c8102e;--blue:#1257c9}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e7f0;color:var(--ink);font-family:Pretendard,"Malgun Gothic",sans-serif;line-height:1.35}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.pick{background:#24222d;color:#fff;padding:12px 20px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;font-size:14px}
+.pick button{border:1px solid #6d6980;background:none;color:#fff;border-radius:8px;padding:7px 14px}
+.pick button.on{background:#fff;color:#24222d;font-weight:700}
+.bar{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+.bar h1{font-size:18px;margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--soft);padding:4px;border-radius:10px}
+.seg button{border:0;background:none;border-radius:7px;padding:6px 12px;font-size:14px;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--accent);font-weight:700;box-shadow:0 1px 3px #0002}
+.bar input{border:1px solid var(--line);border-radius:8px;padding:7px 11px;width:170px;font-size:14px}
+.f{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font-size:13.5px}
+.f.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.print{margin-left:auto;border:0;background:var(--accent);color:#fff;border-radius:8px;padding:8px 16px;font-weight:600}
+.stage{overflow:auto;padding:20px}
+.cap{font-size:13px;color:var(--sub);margin:0 auto 8px;width:297mm}
+.sheet{width:297mm;min-height:209mm;background:#fff;margin:0 auto;padding:5.5mm 7mm;box-shadow:0 3px 16px #0002}
+.head{display:flex;align-items:baseline;gap:4mm;margin-bottom:2mm}
+.head h2{font-size:15pt;margin:0}
+.head>span{font-size:7.5pt;color:var(--sub)}
+.lg{margin-left:auto;display:flex;gap:2mm;align-items:center;font-size:7pt}
+.t{display:inline-block;border-radius:2px;padding:0 1mm;font-size:.92em;white-space:nowrap}
+.공통{background:#e4e4e7;color:#44424d}.일반{background:#d9e8ff;color:#214f96}.진로{background:#d8f1df;color:#1e6b3a}.융합{background:#eadfff;color:#5d3aa8}
+.su{color:var(--red)}.na{color:var(--blue)}
+.dim{opacity:.16}
+/* A */
+.A table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:5.1pt;letter-spacing:-.03em;line-height:1.1;margin-bottom:1.4mm}
+.A th,.A td{border:.2mm solid var(--line);padding:.2mm .25mm;text-align:center;word-break:keep-all;overflow-wrap:anywhere;height:4.5mm}
+.A th{background:var(--soft);font-weight:600}
+.A td.n{text-align:left;font-size:6pt}
+.A .e{border-left:.45mm solid #6d6980}
+.A .sum td{background:var(--soft);font-weight:700}
+.A h3{font-size:7.5pt;margin:0 0 .6mm}
+/* B */
+.B .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:2mm}
+.B .col{border:.25mm solid var(--line);border-radius:1mm;overflow:hidden;display:flex;flex-direction:column}
+.B .ch{background:#35313f;color:#fff;padding:1mm 1.6mm;display:flex;justify-content:space-between;font-size:8.5pt;font-weight:700}
+.B .g{display:flex;justify-content:space-between;background:var(--soft);font-size:7pt;font-weight:700;padding:.7mm 1.6mm;border-top:.2mm solid var(--line);border-bottom:.2mm solid var(--line)}
+.B .g:first-of-type{border-top:0}
+.B .c{padding:.3mm 1.6mm;border-bottom:.15mm solid #e8e6ee;display:grid;grid-template-columns:1fr auto;column-gap:1mm;align-items:center}
+.B .c b{font-weight:500;font-size:7.8pt;line-height:1.15;word-break:keep-all}
+.B .c i{font-style:normal;font-size:6pt;line-height:1.15;color:var(--sub);grid-column:1/-1}
+.B .c .t{font-size:6.2pt}
+.B .foot{margin-top:auto;background:var(--soft);padding:1mm 1.6mm;text-align:right;font-weight:700;font-size:8pt;border-top:.2mm solid var(--line)}
+.total{text-align:right;font-size:8.5pt;font-weight:700;margin-top:1.6mm}
+@page{size:A4 landscape;margin:0}
+@media print{.pick,.bar,.cap{display:none}body{background:#fff}.stage{padding:0;overflow:visible}.sheet{box-shadow:none;margin:0;height:209mm;min-height:0;overflow:hidden}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="pick"><span>시안 비교</span>
+<button data-l="A">A. 원본 표 그대로</button>
+<button data-l="B">B. 선택군으로 묶기</button></div>
+<div class="bar"><h1>정명고 교육과정 편제표</h1>
+<div class="seg" id="yr"></div>
+<input id="q" placeholder="과목 찾기" aria-label="과목 찾기">
+<div id="fs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<button class="print" onclick="window.print()">A4 인쇄</button></div>
+<div class="stage"><p class="cap">아래 흰 종이가 가로 A4 한 장입니다.</p><div class="sheet" id="sheet"></div></div>
+<script>
+// 형식: 과목명|교과|구분|학점|표시(s=수능, n=5단계 미산출, a=3단계 미산출, p=이수)
+const P=s=>s.trim().split('\n').map(l=>{const[n,g,t,c,m='']=l.trim().split('|');return{n,g,t:{공:'공통',일:'일반',진:'진로',융:'융합'}[t],c:+c,m}});
+const one=(k,art)=>P(`공통국어${k}|국어|공|4
+공통수학${k}|수학|공|4
+공통영어${k}|영어|공|4
+한국사${k}|사회|공|3|s
+통합사회${k}|사회|공|4|s
+통합과학${k}|과학|공|4|s
+과학탐구실험${k}|과학|공|1|a
+체육${k}|체육|일|2|a
+${art}`);
+const eco='생태와 환경|교양|일|2|p',wc='세계시민(고시외)|교양|융|2|p';
+const f21=P(`문학|국어|일|3|s
+대수|수학|일|3|s
+확률과 통계|수학|일|3|s
+영어Ⅰ|영어|일|3|s
+스포츠 생활1|체육|융|2|a`),f22=P(`독서와 작문|국어|일|3|s
+미적분Ⅰ|수학|일|3|s
+영어Ⅱ|영어|일|3|s
+스포츠 생활2|체육|융|2|a`);
+const f31=(a,x)=>P(`화법과 언어|국어|일|3|s
+영어 독해와 작문|영어|일|3
+스포츠 과학|체육|진|1|a
+음악 감상과 비평 ↔ 미술 감상과 비평|예술|진|${a}|a${x?'\n'+x:''}`);
+const f32=(a,x)=>P(`독서 토론과 글쓰기|국어|융|3
+심화 영어 독해와 작문|영어|진|3
+스포츠 문화|체육|진|1|a
+미술 감상과 비평 ↔ 음악 감상과 비평|예술|진|${a}|a${x?'\n'+x:''}
+융합사고수학(고시외)|수학|진|3`);
+const FIX={
+2025:[one(1,'미술|예술|일|2|a\n'+eco),one(2,'미술 창작|예술|진|2|a\n'+wc),f21,f22,f31(3),f32(3)],
+2026:[one(1,'미술 ↔ 음악|예술|일|2|a\n'+eco),one(2,'음악 ↔ 미술|예술|일|2|a\n'+wc),f21,f22,f31(3),f32(3)],
+2027:[one(1,'미술 ↔ 음악|예술|일|3|a'),one(2,'음악 ↔ 미술|예술|일|3|a'),f21,f22,f31(2,eco),f32(2,wc)]};
+const F='제2외국어/한문',T='기술·가정/정보';
+const SEL=[[],[],
+[[4,P(`사회와 문화|사회|일|3
+현대사회와 윤리|사회|일|3
+세계사|사회|일|3
+세계시민과 지리|사회|일|3
+물리학|과학|일|3
+화학|과학|일|3
+생명과학|과학|일|3
+지구과학|과학|일|3`)],[1,P(`중국어|${F}|일|3|s
+일본어|${F}|일|3|s
+정보|${T}|일|3
+한문|${F}|일|3|s`)]],
+[[5,P(`언어생활 탐구|국어|융|3
+기하|수학|진|3
+영미 문학 읽기|영어|진|3
+법과 사회|사회|진|3
+윤리와 사상|사회|진|3
+동아시아 역사 기행|사회|진|3
+한국지리 탐구|사회|진|3
+사회문제 탐구|사회|융|3|n
+역학과 에너지|과학|진|3
+화학 반응의 세계|과학|진|3
+세포와 물질대사|과학|진|3
+지구시스템과학|과학|진|3
+과학과제 연구|과학|진|3`)],[1,P(`중국 문화|${F}|융|3
+일본어 회화|${F}|진|3
+인공지능 기초|${T}|진|3
+언어생활과 한자|${F}|융|3`)]],
+[[1,P(`미적분Ⅱ|수학|진|3
+경제 수학|수학|진|3`)],[4,P(`문학과 영상|국어|진|3
+인공지능 수학|수학|진|3
+심화 영어|영어|진|3
+국제 관계의 이해|사회|진|3
+인문학과 윤리|사회|진|3
+도시의 미래 탐구|사회|진|3
+기후변화와 지속가능한 세계|사회|융|3|n
+전자기와 양자|과학|진|3
+물질과 에너지|과학|진|3
+생물의 유전|과학|진|3
+행성우주과학|과학|진|3`)],[1,P(`인간과 심리|교양|진|3|p
+심화 일본어|${F}|진|3
+데이터 과학|${T}|진|3
+생활과 한문(고시외)|${F}|진|3`)]],
+[[4,P(`주제 탐구 독서|국어|진|3
+수학과 문화|수학|융|3
+미디어 영어|영어|융|3
+여행지리|사회|융|3|n
+윤리문제 탐구|사회|융|3|n
+금융과 경제생활|사회|융|3|n
+역사로 탐구하는 현대 세계|사회|융|3|n
+과학의 역사와 문화|과학|융|3|n
+기후변화와 환경생태|과학|융|3|n
+융합과학 탐구|과학|융|3|n`)],[1,P(`중국 언어와 역사의 이해1(고시외)|교양|진|3|p
+일본 문화|${F}|융|3
+소프트웨어와 생활|${T}|융|3
+한문 고전 읽기|${F}|진|3`)]]];
+const S={l:'B',y:'2027',q:'',f:''},C='①②③',$=s=>document.querySelector(s);
+const sem=i=>`${1+(i>>1)}학년 ${1+i%2}학기`,yOf=i=>S.y==='all'?2027-(i>>1):+S.y;
+const fix=i=>FIX[yOf(i)][i],sum=a=>a.reduce((x,c)=>x+c.c,0),selCr=i=>SEL[i].reduce((x,[p])=>x+p*3,0);
+const cls=c=>c.m==='s'?'su':c.m?'na':'';
+const hit=c=>(!S.q||c.n.includes(S.q))&&(!S.f||(S.f==='수능'?c.m==='s':S.f==='진로'?c.t==='진로':!!c.m&&c.m!=='s'));
+const dim=c=>hit(c)?'':' dim';
+const gr=c=>({s:'수능<br>5단계/5등급',n:'5단계/미산출<br>석차등급 미기재',a:'3단계/미산출<br>성취도만 기재',p:'이수(P)/미산출<br>이수여부 P만 기재'}[c.m]||'5단계/5등급');
+const grB=c=>({n:' · 석차등급 미산출',a:' · 3단계, 석차등급 미산출',p:' · 이수(P)',s:' · 수능'}[c.m]||'');
+const tag=t=>`<span class="t ${t}">${t}</span>`;
+function tblA(title,cols,foot){
+ const n=Math.max(...cols.map(c=>c.length));
+ let h=`<h3>${title}</h3><table><colgroup>${'<col style="width:2.7%"><col style="width:5.45%"><col style="width:1.85%"><col style="width:1.85%"><col style="width:4.81%">'.repeat(6)}</colgroup><tr>${cols.map((_,i)=>`<th class="e" colspan="5">${sem(i)}${S.y==='all'?` (${yOf(i)} 입학생)`:''}</th>`).join('')}</tr><tr>${'<th class="e">교과</th><th>과목명</th><th>구분</th><th>학점</th><th>성적</th>'.repeat(6)}</tr>`;
+ for(let r=0;r<n;r++)h+='<tr>'+cols.map(c=>{const x=c[r];return x?`<td class="e${dim(x)}">${x.g}</td><td class="n ${cls(x)}${dim(x)}">${x.n}</td><td class="${dim(x)}">${tag(x.t)}</td><td class="${dim(x)}">${x.k?x.k+'<br>':''}${x.k?'('+x.c+')':x.c}</td><td class="${dim(x)}">${gr(x)}</td>`:'<td class="e"></td><td></td><td></td><td></td><td></td>'}).join('')+'</tr>';
+ return h+`<tr class="sum">${cols.map((_,i)=>`<td class="e" colspan="3">${foot[0]}</td><td colspan="2">${foot[1](i)}</td>`).join('')}</tr></table>`}
+function render(){
+ const six=[0,1,2,3,4,5],tot=six.reduce((a,i)=>a+sum(fix(i))+selCr(i),0);
+ $('#yr').innerHTML=[['2025','2025 입학생'],['2026','2026 입학생'],['2027','2027 입학생'],['all','2027학년도 전체']].map(([v,t])=>`<button data-y="${v}" class="${S.y===v?'on':''}">${t}</button>`).join('');
+ $('#fs').innerHTML=['수능','진로','미산출'].map(x=>`<button class="f ${S.f===x?'on':''}" data-f="${x}">${x}</button>`).join('');
+ document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===S.l));
+ const title=S.y==='all'?'2027학년도 전체 편제표':`${S.y}학년도 입학생 교육과정 편제표`;
+ let h=`<div class="head"><h2>${title}</h2><span>정명고등학교 · 2027학년도 교육과정 편제표(안), 6월 24일 기준</span><div class="lg">${['공통','일반','진로','융합'].map(tag).join('')}<span class="su">수능 과목</span><span class="na">석차등급 미산출</span></div></div>`;
+ if(S.l==='A'){
+  h+=tblA('학교 지정 과목 (공통 이수)',six.map(fix),['계',i=>sum(fix(i))]);
+  h+=tblA('개별 학생 선택',six.map(i=>SEL[i].flatMap(([p,cs],k)=>cs.map(c=>({...c,k:C[k]+'택'+p})))),['선택 / 학기 합계',i=>`${selCr(i)} / ${sum(fix(i))+selCr(i)}`]);
+ }else h+='<div class="grid">'+six.map(i=>{const row=c=>`<div class="c${dim(c)}"><b class="${cls(c)}">${c.n}</b>${tag(c.t)}<i>${c.g} · ${c.c}학점${grB(c)}</i></div>`;
+  return `<div class="col"><div class="ch"><span>${sem(i)}</span>${S.y==='all'?`<span style="font-weight:400;font-size:7pt">${yOf(i)} 입학생</span>`:''}</div><div class="g"><span>학교 지정</span><span>${sum(fix(i))}학점</span></div>${fix(i).map(row).join('')}${SEL[i].map(([p,cs],k)=>`<div class="g"><span>선택 ${C[k]} ${cs.length}과목 중 ${p}</span><span>${p*3}학점</span></div>${cs.map(row).join('')}`).join('')}<div class="foot">${sum(fix(i))+selCr(i)}학점</div></div>`}).join('')+'</div>';
+ h+=`<div class="total">${S.y==='all'?'1학년 58학점 · 2학년 58학점 · 3학년 '+[4,5].reduce((a,i)=>a+sum(fix(i))+selCr(i),0)+'학점':'3년 이수학점 합계 '+tot+'학점'}</div>`;
+ $('#sheet').className='sheet '+S.l;$('#sheet').innerHTML=h}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.l)S.l=d.l;else if(d.y)S.y=d.y;else if(d.f)S.f=S.f===d.f?'':d.f;else return;render()});
+$('#q').addEventListener('input',e=>{S.q=e.target.value.trim();render()});
+render();
+</script>
+</body>
+</html>
