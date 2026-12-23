@@ -8,6 +8,7 @@
 <body>
 <h1>편제표 자동 점검</h1>
 <pre id="out">실행하지 못했습니다. core.js가 같은 폴더에 있는지 확인하세요.</pre>
+<script src="data.js"></script>
 <script src="core.js"></script>
 <script>
 const results = [];
@@ -139,6 +140,14 @@ test('data.js로 쓴 내용을 그대로 읽는다', () => {
   new Function('window', Core.toDataJs(d))(w);
   eq(w.CURRICULUM, d);
 });
+
+/* ---------- 실제 데이터 ---------- */
+const R = window.CURRICULUM;
+const V = id => Core.buildView(R, id);
+test('실제 데이터: 입학년도별 과목 수', () => eq(three.map(y => R.courses.filter(x => x.year === y).length), [98, 98, 98]));
+test('실제 데이터: 3년 합계', () => eq(three.map(y => V(`${y}`).totals[0].credits), [174, 174, 174]));
+test('실제 데이터: 2027 입학생 학기 합계', () => eq(V('2027').semesters.map(s => s.total), [29, 29, 29, 29, 29, 29]));
+test('실제 데이터: 2027학년도 전체 합계', () => eq(V('all-2027').totals.map(t => t.credits), [58, 58, 56]));
 
 const failed = results.filter(r => !r.ok);
 document.getElementById('out').textContent =
