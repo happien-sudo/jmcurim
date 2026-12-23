@@ -4,6 +4,7 @@ const Core = (() => {
 
   const TOTAL_CREDITS = 174;
   const COURSE_COLUMNS = ['입학년도', '학기코드', '이수구분', '선택군', '선택방식', '교과(군)', '과목명', '과목구분', '고시외', '학점', '수능', '성취도', '석차등급'];
+  const OPTIONAL_COLUMNS = ['학년', '학기']; // 있으면 학기코드와 맞는지 대조한다
   const GROUP_COLUMNS = ['입학년도', '학기코드', '선택군', '택N', '과목당 학점'];
   const REQUIRED = ['입학년도', '학기코드', '이수구분', '교과(군)', '과목명', '과목구분', '학점', '성취도', '석차등급'];
   const ALLOWED = {
@@ -14,6 +15,7 @@ const Core = (() => {
     고시외: ['', '고시외'],
     수능: ['', '●'],
   };
+  const GRADE_PAIRS = ['A~E/5등급', 'A~E/미산출', 'A·B·C/미산출', 'P/미산출', 'P/F/미산출'];
 
   /* ---------- CSV 읽기 ---------- */
   function decodeCsv(buffer) {
@@ -56,14 +58,14 @@ const Core = (() => {
     const columns = kind === '과목목록' ? COURSE_COLUMNS : GROUP_COLUMNS;
     const records = rows.slice(at + 1).map((r, i) => {
       const record = { row: at + 2 + i };
-      columns.forEach(c => { record[c] = r[header.indexOf(c)] || ''; });
+      [...columns, ...OPTIONAL_COLUMNS].forEach(c => { record[c] = r[header.indexOf(c)] || ''; });
       return record;
     }).filter(r => r['입학년도'] || r['과목명'] || r['택N']);
     const sourceCell = rows.slice(0, at).map(r => r[0]).find(c => c.startsWith('출처:'));
     return {
       kind, records,
       missing: columns.filter(c => !header.includes(c)),
-      source: sourceCell ? clean(sourceCell.slice('출처:'.length).split(' · ')[0]) : '',
+      source: sourceCell ? clean(sourceCell.slice('출처:'.length).split('·')[0]) : '',
     };
   }
 
@@ -87,6 +89,10 @@ const Core = (() => {
         if ((r[c] || !REQUIRED.includes(c)) && !values.includes(r[c])) bad(`${c} '${r[c]}'은(는) 정해진 값이 아닙니다.`);
       });
       if (r['학점'] && !isCredit(r['학점'])) bad(`학점 '${r['학점']}'이(가) 숫자가 아닙니다.`);
+      const pair = `${r['성취도']}/${r['석차등급']}`;
+      if (ALLOWED.성취도.includes(r['성취도']) && ALLOWED.석차등급.includes(r['석차등급']) && !GRADE_PAIRS.includes(pair)) bad(`'${r['과목명']}'의 성취도/석차등급 ${pair}은(는) 성적 처리 기준에 없는 짝입니다.`);
+      const term = `${r['학년']}-${r['학기']}`;
+      if (r['학년'] && r['학기'] && r['학기코드'] && term !== r['학기코드']) bad(`'${r['과목명']}'의 학년·학기는 ${term}인데 학기코드는 ${r['학기코드']}입니다.`);
       if (r['이수구분'] === '학생 선택' && (!r['선택군'] || !/^택\d+$/.test(r['선택방식']))) bad(`'${r['과목명']}'의 선택군이나 선택방식이 올바르지 않습니다.`);
       if (r['이수구분'] === '공통 이수' && r['선택군']) bad(`'${r['과목명']}'은(는) 공통 이수인데 선택군이 적혀 있습니다.`);
       return {
@@ -240,9 +246,8 @@ const Core = (() => {
 
   /* ---------- 표시 규칙 ---------- */
   function gradeNote(c) {
-    const ungraded = c.rank === '미산출';
-    let grade = ungraded ? '석차등급 미산출' : '';
-    if (c.achieve === 'A·B·C') grade = ungraded ? '3단계, 석차등급 미산출' : '3단계/5등급';
+    let grade = c.rank === '미산출' ? '석차등급 미산출' : '';
+    if (c.achieve === 'A·B·C') grade = '3단계, 석차등급 미산출';
     if (c.achieve === 'P') grade = '이수(P)';
     return [c.suneung ? '수능' : '', grade].filter(Boolean).join(' · ');
   }

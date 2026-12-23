@@ -141,7 +141,7 @@ function tableEl(part = '') {
   const legend = el('div', 'legend', ...['공통', '일반', '진로', '융합'].map(t => el('span', `type ${t}`, t)),
     el('span', 'suneung', '수능 과목'), el('span', 'ungraded', '석차등급 미산출'), el('span', '', '표시 없음 = 5단계/5등급'));
   const title = view.title + ({ fixed: ' (학교 지정)', choice: ' (학생 선택)' }[part] || '');
-  const source = ['정명고등학교', DATA.source, `데이터 기준일 ${DATA.updated}`].filter(Boolean).join(' · ');
+  const source = ['정명고등학교', DATA.source, `데이터 변환일 ${DATA.updated}`].filter(Boolean).join(' · ');
   return [
     el('div', 'head', el('h2', '', title), el('span', 'source', source), legend),
     el('div', 'grid', ...view.semesters.map(s => semesterEl(s, whole, part))),

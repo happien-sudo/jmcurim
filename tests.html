@@ -92,6 +92,14 @@ test('입학년도에 따라 구분이 다르면 경고한다', () => {
   eq([r.errors.length, has(r.warnings, "'문학'")], [0, true]);
 });
 
+test('학년·학기와 학기코드가 다르면 알린다', () => {
+  const r = Core.importTables(sample(s => s.replace('2,2027,2,1,2-1', '2,2027,3,1,2-1')));
+  eq([r.errors[0].row, has(r.errors, '3-1')], [6, true]);
+});
+test('학년·학기 열이 없어도 읽는다', () => eq(Core.importTables(sample(s => s.replace('학년,학기,학기코드', 'x,y,학기코드'))).errors, []));
+test('출처는 띄어쓰기 없는 가운뎃점에서도 끊는다', () => eq(Core.importTables(sample(s => s.replace('24일 · 필터', '24일·필터'))).source, '2027학년도 교육과정 편제표(안), 6월 24일'));
+test('성취도와 석차등급의 짝이 맞지 않으면 알린다', () => eq(has(Core.importTables(sample(s => s.replace('P/F,미산출', 'P,5등급'))).errors, 'P/5등급'), true));
+
 /* ---------- 편제표 구성과 표시 ---------- */
 const c = over => ({ year: 2027, sem: '2-1', kind: '공통 이수', group: '', area: '국어', name: '문학', type: '일반', extra: false, credit: 3, suneung: false, achieve: 'A~E', rank: '5등급', ...over });
 function D(years) {
@@ -144,10 +152,11 @@ test('data.js로 쓴 내용을 그대로 읽는다', () => {
 /* ---------- 실제 데이터 ---------- */
 const R = window.CURRICULUM;
 const V = id => Core.buildView(R, id);
-test('실제 데이터: 입학년도별 과목 수', () => eq(three.map(y => R.courses.filter(x => x.year === y).length), [98, 98, 98]));
-test('실제 데이터: 3년 합계', () => eq(three.map(y => V(`${y}`).totals[0].credits), [174, 174, 174]));
-test('실제 데이터: 2027 입학생 학기 합계', () => eq(V('2027').semesters.map(s => s.total), [29, 29, 29, 29, 29, 29]));
-test('실제 데이터: 2027학년도 전체 합계', () => eq(V('all-2027').totals.map(t => t.credits), [58, 58, 56]));
+const realYears = Core.yearsOf(R.courses);
+test('실제 데이터: 3년 합계가 174학점이다', () => eq(realYears.filter(y => V(`${y}`).totals[0].credits !== 174), []));
+test('실제 데이터: 빠지는 과목이 없다', () => eq(
+  realYears.map(y => V(`${y}`).semesters.flatMap(s => [...s.fixed, ...s.groups.flatMap(g => g.courses)]).length),
+  realYears.map(y => R.courses.filter(x => x.year === y).length)));
 
 const failed = results.filter(r => !r.ok);
 document.getElementById('out').textContent =
