@@ -80,7 +80,7 @@ function showResult(r) {
   $('save').disabled = r.errors.length > 0;
   if (r.errors.length) {
     addList('오류', r.errors.map(issueText), 'bad');
-    add('p', '오류를 시트에서 고친 뒤 다시 내려받아 주세요.');
+    add('p', '오류를 고친 뒤 파일을 다시 넣어 주세요. 내용이 틀렸으면 시트를 고치고 CSV를 새로 내려받습니다.');
     return;
   }
   add('h2', '오류가 없습니다', 'ok');
