@@ -1,6 +1,6 @@
 // update.html이 만든 파일입니다. 직접 고치지 말고 구글 시트를 고친 뒤 다시 만드세요.
 window.CURRICULUM = {
-  "source": "2027학년도 교육과정 편제표(안), 6월 24일",
+  "source": "2027학년도 교육과정 편제표",
   "updated": "2026-12-23",
   "courses": [
     {"year":2027,"sem":"1-1","kind":"공통 이수","group":"","area":"국어","name":"공통국어1","type":"공통","extra":false,"credit":4,"suneung":false,"achieve":"A~E","rank":"5등급"},
